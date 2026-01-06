@@ -15,6 +15,8 @@ import { StatsView } from './components/StatsView';
 import { GalleryModal } from './components/GalleryModal';
 import { EditMomentModal } from './components/EditMomentModal';
 import { useRouter } from 'next/navigation';
+import { Camera } from 'lucide-react';
+import { isSameDay, isAfter, startOfDay } from 'date-fns';
 
 export default function MomentsPage() {
     const { lang, t, formatMoney, user } = useApp();
@@ -43,12 +45,23 @@ export default function MomentsPage() {
         const file = e.target.files?.[0];
         if (!file) return;
 
+        const targetDate = selectedDate || new Date();
+        const today = new Date();
+        const isTargetToday = isSameDay(targetDate, today);
+        const isTargetFuture = isAfter(startOfDay(targetDate), startOfDay(today));
+
+        if (isTargetFuture) {
+            alert(lang === 'vi' ? 'Không thể thêm khoảnh khắc cho tương lai!' : 'Cannot add moments for the future!');
+            setSelectedDate(null);
+            return;
+        }
+
         const reader = new FileReader();
         reader.onloadend = async () => {
             await addMoment({
                 imageData: reader.result as string,
                 note: '',
-                date: (selectedDate || new Date()).toISOString(),
+                date: targetDate.toISOString(),
             });
             setSelectedDate(null);
             loadData();
@@ -121,6 +134,21 @@ export default function MomentsPage() {
                 )}
             </div>
 
+            {/* Quick Capture Button */}
+            <button
+                onClick={() => handleCaptureClick()}
+                style={{
+                    position: 'fixed', bottom: '100px', right: '20px',
+                    width: '60px', height: '60px', borderRadius: '50%',
+                    background: 'var(--accent-emerald)', color: 'black',
+                    display: 'flex', alignItems: 'center', justifyContent: 'center',
+                    boxShadow: '0 8px 25px var(--accent-emerald-glow)',
+                    border: 'none', zIndex: 100, cursor: 'pointer'
+                }}
+            >
+                <Camera size={28} />
+            </button>
+
             <input
                 type="file" accept="image/*" capture="environment"
                 hidden ref={fileInputRef} onChange={handleCapture}
@@ -136,6 +164,7 @@ export default function MomentsPage() {
                     setEditingMoment(m);
                 }}
                 onDelete={handleDelete}
+                onNavigate={setSelectedMomentIdx}
             />
 
             <EditMomentModal

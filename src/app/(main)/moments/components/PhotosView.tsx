@@ -32,6 +32,16 @@ export const PhotosView: React.FC<PhotosViewProps> = ({ moments, lang, onSelectM
                                 onClick={() => onSelectMoment(moments.findIndex(item => item.id === m.id))}
                             >
                                 <img src={m.imageData} alt="Moment" />
+                                {m.category && (
+                                    <div style={{
+                                        position: 'absolute', bottom: '5px', left: '5px', right: '5px',
+                                        background: 'rgba(0,0,0,0.6)', backdropFilter: 'blur(4px)',
+                                        color: 'var(--accent-emerald)', fontSize: '0.6rem', padding: '2px 6px',
+                                        borderRadius: '8px', textAlign: 'center', fontWeight: 700
+                                    }}>
+                                        #{m.category}
+                                    </div>
+                                )}
                             </motion.div>
                         ))}
                     </div>

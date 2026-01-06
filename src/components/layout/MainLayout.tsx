@@ -22,8 +22,7 @@ export function MainLayout({ children }: { children: React.ReactNode }) {
                     <TransactionForm
                         onClose={() => setShowAddForm(false)}
                         onSuccess={() => {
-                            // We'll use a globally shared state or refresh logic if needed
-                            window.location.reload();
+                            setShowAddForm(false);
                         }}
                     />
                 )}

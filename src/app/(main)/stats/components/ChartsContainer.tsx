@@ -23,7 +23,7 @@ export const ChartsContainer: React.FC<ChartsContainerProps> = ({
                 {chartType === 'line' ? t.stats.trend : t.stats.distribution}
             </h3>
 
-            <div style={{ height: '350px', width: '100%' }}>
+            <div style={{ height: '350px', width: '100%', minWidth: 0, position: 'relative' }}>
                 <ResponsiveContainer width="100%" height="100%">
                     {chartType === 'pie' ? (
                         <PieChart>

@@ -3,7 +3,7 @@
 import React from 'react';
 import {
     format, startOfMonth, endOfMonth, eachDayOfInterval,
-    isSameDay, getDay, addMonths, subMonths
+    isSameDay, getDay, addMonths, subMonths, startOfDay
 } from 'date-fns';
 import { vi } from 'date-fns/locale';
 import { ArrowUpRight, ArrowDownRight, Plus, ChevronLeft, ChevronRight, Camera } from 'lucide-react';
@@ -85,56 +85,83 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
                 {days.map(day => {
                     const dayMoments = moments.filter(m => isSameDay(new Date(m.date), day));
                     const isToday = isSameDay(day, new Date());
+                    const isPast = day < startOfDay(new Date());
+                    const isFuture = day > startOfDay(new Date());
 
                     return (
                         <div key={day.toString()} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '4px', marginBottom: '10px' }}>
                             {dayMoments.length > 0 ? (
                                 <div
-                                    onClick={() => onSelectMoment(moments.findIndex(item => item.id === dayMoments[0].id))}
-                                    style={{ position: 'relative', width: '45px', height: '45px', cursor: 'pointer', zIndex: 10 }}
+                                    style={{ position: 'relative', width: '45px', height: '45px', zIndex: 10 }}
                                 >
-                                    {dayMoments.length > 1 && (
-                                        <>
-                                            <div style={{
-                                                position: 'absolute', top: -2, right: -4, width: '45px', height: '45px',
-                                                background: '#333', borderRadius: '15px', zIndex: -1,
-                                                transform: 'rotate(6deg)', border: '1px solid rgba(255,255,255,0.1)',
-                                                boxShadow: '0 4px 10px rgba(0,0,0,0.3)'
-                                            }} />
-                                            {dayMoments.length > 2 && (
+                                    <div
+                                        onClick={() => onSelectMoment(moments.findIndex(item => item.id === dayMoments[0].id))}
+                                        style={{ cursor: 'pointer' }}
+                                    >
+                                        {dayMoments.length > 1 && (
+                                            <>
                                                 <div style={{
-                                                    position: 'absolute', top: -4, right: -8, width: '45px', height: '45px',
-                                                    background: '#222', borderRadius: '15px', zIndex: -2,
-                                                    transform: 'rotate(12deg)', border: '1px solid rgba(255,255,255,0.05)',
-                                                    boxShadow: '0 4px 10px rgba(0,0,0,0.4)'
+                                                    position: 'absolute', top: -2, right: -4, width: '45px', height: '45px',
+                                                    background: '#333', borderRadius: '15px', zIndex: -1,
+                                                    transform: 'rotate(6deg)', border: '1px solid rgba(255,255,255,0.1)',
+                                                    boxShadow: '0 4px 10px rgba(0,0,0,0.3)'
                                                 }} />
-                                            )}
-                                        </>
+                                                {dayMoments.length > 2 && (
+                                                    <div style={{
+                                                        position: 'absolute', top: -4, right: -8, width: '45px', height: '45px',
+                                                        background: '#222', borderRadius: '15px', zIndex: -2,
+                                                        transform: 'rotate(12deg)', border: '1px solid rgba(255,255,255,0.05)',
+                                                        boxShadow: '0 4px 10px rgba(0,0,0,0.4)'
+                                                    }} />
+                                                )}
+                                            </>
+                                        )}
+                                        <img
+                                            src={dayMoments[0].imageData}
+                                            style={{
+                                                width: '45px', height: '45px', borderRadius: '15px', objectFit: 'cover',
+                                                border: '2px solid #fff', position: 'relative', zIndex: 1,
+                                                boxShadow: '0 4px 15px rgba(0,0,0,0.5)'
+                                            }}
+                                            alt="Day moment"
+                                        />
+                                    </div>
+
+                                    {(isPast || isToday) && (
+                                        <div
+                                            onClick={() => onCaptureClick(day)}
+                                            style={{
+                                                position: 'absolute', bottom: -5, right: -5,
+                                                width: '20px', height: '20px', borderRadius: '50%',
+                                                background: 'var(--accent-emerald)', color: 'black',
+                                                display: 'flex', alignItems: 'center', justifyContent: 'center',
+                                                zIndex: 20, cursor: 'pointer', border: '2px solid #000',
+                                                boxShadow: '0 2px 5px rgba(0,0,0,0.5)'
+                                            }}
+                                        >
+                                            <Plus size={14} strokeWidth={4} />
+                                        </div>
                                     )}
-                                    <img
-                                        src={dayMoments[0].imageData}
-                                        style={{
-                                            width: '45px', height: '45px', borderRadius: '15px', objectFit: 'cover',
-                                            border: '2px solid #fff', position: 'relative', zIndex: 1,
-                                            boxShadow: '0 4px 15px rgba(0,0,0,0.5)'
-                                        }}
-                                        alt="Day moment"
-                                    />
                                 </div>
                             ) : (
-                                <div
-                                    onClick={() => onCaptureClick(day)}
-                                    style={{
-                                        width: '45px', height: '45px', borderRadius: '15px',
-                                        background: 'rgba(255,255,255,0.05)', display: 'flex',
-                                        flexDirection: 'column',
-                                        alignItems: 'center', justifyContent: 'center', color: '#555',
-                                        border: '1px dashed rgba(255,255,255,0.1)'
-                                    }}
-                                >
-                                    <Camera size={18} style={{ opacity: 0.5 }} />
-                                    <Plus size={10} style={{ marginTop: -4 }} />
-                                </div>
+                                !isFuture ? (
+                                    <div
+                                        onClick={() => onCaptureClick(day)}
+                                        style={{
+                                            width: '45px', height: '45px', borderRadius: '15px',
+                                            background: 'rgba(255,255,255,0.05)', display: 'flex',
+                                            flexDirection: 'column',
+                                            alignItems: 'center', justifyContent: 'center', color: '#555',
+                                            border: '1px dashed rgba(255,255,255,0.1)',
+                                            cursor: 'pointer'
+                                        }}
+                                    >
+                                        <Camera size={18} style={{ opacity: 0.5 }} />
+                                        <Plus size={10} style={{ marginTop: -4 }} />
+                                    </div>
+                                ) : (
+                                    <div style={{ width: '45px', height: '45px', borderRadius: '15px', background: 'rgba(255,255,255,0.02)', opacity: 0.3 }} />
+                                )
                             )}
                             <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
                                 <span style={{ fontSize: '0.75rem', fontWeight: 600, color: isToday ? '#10b981' : 'white' }}>{format(day, 'd')}</span>

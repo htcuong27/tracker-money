@@ -2,7 +2,7 @@
 
 import React from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Moment } from '@/lib/db';
+import { Moment, DEFAULT_CATEGORIES } from '@/lib/db';
 
 interface EditMomentModalProps {
     editingMoment: Moment | null;
@@ -25,13 +25,34 @@ export const EditMomentModal: React.FC<EditMomentModalProps> = ({
                         <h2 style={{ marginBottom: '20px' }}>{t.common.edit}</h2>
                         <form onSubmit={onUpdate}>
                             <div style={{ marginBottom: '20px' }}>
-                                <label className="summary-label">{t.common.date}</label>
+                                <label className="summary-label">{t.common.note}</label>
                                 <input
-                                    type="datetime-local"
+                                    type="text"
                                     className="input-field"
-                                    value={editingMoment.date.slice(0, 16)}
-                                    onChange={(e) => setEditingMoment({ ...editingMoment, date: new Date(e.target.value).toISOString() })}
+                                    placeholder={t.common.note}
+                                    value={editingMoment.note}
+                                    onChange={(e) => setEditingMoment({ ...editingMoment, note: e.target.value })}
                                 />
+                            </div>
+                            <div style={{ marginBottom: '25px' }}>
+                                <label className="summary-label">{t.transaction.category}</label>
+                                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '10px' }}>
+                                    {DEFAULT_CATEGORIES.map(cat => (
+                                        <button
+                                            key={cat.name}
+                                            type="button"
+                                            onClick={() => setEditingMoment({ ...editingMoment, category: cat.name })}
+                                            style={{
+                                                padding: '10px', borderRadius: '12px', border: 'none',
+                                                background: editingMoment.category === cat.name ? 'var(--accent-emerald)' : 'rgba(255,255,255,0.05)',
+                                                color: editingMoment.category === cat.name ? 'black' : 'white',
+                                                fontSize: '0.8rem', cursor: 'pointer', transition: '0.2s'
+                                            }}
+                                        >
+                                            {cat.name}
+                                        </button>
+                                    ))}
+                                </div>
                             </div>
                             <div style={{ display: 'flex', gap: '10px' }}>
                                 <button type="button" className="primary-btn" style={{ background: 'rgba(255,255,255,0.1)' }} onClick={() => setEditingMoment(null)}>{t.common.cancel}</button>

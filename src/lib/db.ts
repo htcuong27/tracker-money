@@ -14,6 +14,7 @@ export interface Moment {
   imageData: string; // Base64 or Blob URL
   note: string;
   date: string;
+  category?: string;
 }
 
 export interface UserSession {
