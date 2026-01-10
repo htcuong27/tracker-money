@@ -137,6 +137,7 @@ body {
   align-items: flex-start;
   padding: 12px 10px var(--safe-area-inset-bottom);
   z-index: 1000;
+  margin-bottom: 20px;
 }
 
 .nav-item {

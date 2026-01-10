@@ -35,9 +35,11 @@ export function NavBar({ onAddClick }: NavBarProps) {
             <NavItem icon={Wallet} label={t.nav.home} path="/dashboard" activePath={pathname} />
             <NavItem icon={CalendarIcon} label={t.nav.calendar} path="/calendar" activePath={pathname} />
 
-            <button className="add-btn" onClick={onAddClick}>
-                <Plus size={30} strokeWidth={3} />
-            </button>
+            <div style={{ position: 'relative', top: '-24px', padding: '12px 10px 0', borderTop: '1px solid var(--glass-border)', backgroundColor: 'rgba(10, 10, 10, 0.95)', borderRadius: '18px' }}>
+                <button className="add-btn" onClick={onAddClick}>
+                    <Plus size={30} strokeWidth={3} />
+                </button>
+            </div>
 
             <NavItem icon={Camera} label={t.nav.moments} path="/moments" activePath={pathname} />
             <NavItem icon={PieChartIcon} label={t.nav.stats} path="/stats" activePath={pathname} />
