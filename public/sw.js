@@ -21,3 +21,19 @@ self.addEventListener('fetch', (event) => {
         })
     );
 });
+
+self.addEventListener('message', (event) => {
+    if (event.data && event.data.type === 'SHOW_NOTIFICATION') {
+        const { title, body, icon } = event.data.payload;
+        self.registration.showNotification(title, {
+            body,
+            icon: icon || '/icons/icon-192x192.png',
+            badge: '/icons/icon-192x192.png',
+            vibrate: [100, 50, 100],
+            data: {
+                dateOfArrival: Date.now(),
+                primaryKey: 1
+            }
+        });
+    }
+});

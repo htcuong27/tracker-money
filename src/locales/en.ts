@@ -52,7 +52,10 @@ const en = {
         upload: 'Gallery',
         albumTitle: 'Albums',
         capturedAt: 'Captured at',
-        confirmDelete: 'Delete this photo?'
+        confirmDelete: 'Delete this photo?',
+        captureSuccess: 'Photo captured successfully!',
+        notificationTitle: 'Moment Saved',
+        notificationBody: 'Your memory has been successfully captured and saved.'
     },
     stats: {
         title: 'Statistics',

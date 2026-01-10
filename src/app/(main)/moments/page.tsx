@@ -19,7 +19,7 @@ import { Camera } from 'lucide-react';
 import { isSameDay, isAfter, startOfDay } from 'date-fns';
 
 export default function MomentsPage() {
-    const { lang, t, formatMoney, user } = useApp();
+    const { lang, t, formatMoney, user, showToast, requestNotificationPermission, sendNotification } = useApp();
     const router = useRouter();
     const [activeTab, setActiveTab] = useState<'photos' | 'calendar' | 'stats'>('calendar');
     const [selectedMonth, setSelectedMonth] = useState(new Date());
@@ -39,6 +39,7 @@ export default function MomentsPage() {
 
     useEffect(() => {
         loadData();
+        requestNotificationPermission();
     }, []);
 
     const handleCapture = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -51,7 +52,7 @@ export default function MomentsPage() {
         const isTargetFuture = isAfter(startOfDay(targetDate), startOfDay(today));
 
         if (isTargetFuture) {
-            alert(lang === 'vi' ? 'Không thể thêm khoảnh khắc cho tương lai!' : 'Cannot add moments for the future!');
+            showToast(lang === 'vi' ? 'Không thể thêm khoảnh khắc cho tương lai!' : 'Cannot add moments for the future!', 'error');
             setSelectedDate(null);
             return;
         }
@@ -65,6 +66,8 @@ export default function MomentsPage() {
             });
             setSelectedDate(null);
             loadData();
+            showToast(t.moments.captureSuccess, 'success');
+            sendNotification(t.moments.notificationTitle, t.moments.notificationBody);
         };
         reader.readAsDataURL(file);
     };

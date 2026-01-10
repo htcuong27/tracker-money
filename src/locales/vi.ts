@@ -54,7 +54,10 @@ const vi: Translations = {
         upload: 'Thư viện',
         albumTitle: 'Album',
         capturedAt: 'Chụp lúc',
-        confirmDelete: 'Bạn có muốn xoá ảnh này?'
+        confirmDelete: 'Bạn có muốn xoá ảnh này?',
+        captureSuccess: 'Đã lưu khoảnh khắc thành công!',
+        notificationTitle: 'Đã lưu khoảnh khắc',
+        notificationBody: 'Ký ức của bạn đã được ghi lại và lưu trữ thành công.'
     },
     stats: {
         title: 'Thống kê',

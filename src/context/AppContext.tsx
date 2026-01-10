@@ -1,6 +1,7 @@
 'use client';
 
-import React, { createContext, useContext, useState, useEffect, useMemo } from 'react';
+import React, { createContext, useContext, useState, useEffect, useMemo, useRef } from 'react';
+import { CheckCircle2, AlertCircle } from 'lucide-react';
 import {
     getCurrentUser, UserSession, Category, DEFAULT_CATEGORIES,
     getCustomCategories, logoutUser
@@ -26,6 +27,9 @@ interface AppContextType {
     refreshTrigger: number;
     triggerRefresh: () => void;
     t: typeof en;
+    showToast: (message: string, type?: 'success' | 'error') => void;
+    requestNotificationPermission: () => Promise<boolean>;
+    sendNotification: (title: string, body: string) => void;
 }
 
 const AppContext = createContext<AppContextType | undefined>(undefined);
@@ -37,6 +41,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     const [categories, setCategories] = useState<Category[]>(DEFAULT_CATEGORIES);
     const [loading, setLoading] = useState(true);
     const [refreshTrigger, setRefreshTrigger] = useState(0);
+    const [toast, setToast] = useState<{ message: string; type: 'success' | 'error' } | null>(null);
+    const toastTimeoutRef = useRef<NodeJS.Timeout | null>(null);
     const router = useRouter();
     const pathname = usePathname();
 
@@ -80,17 +86,55 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
             style: 'decimal',
             minimumFractionDigits: 0,
         });
-        const symbol = currency === 'VND' ? ' ₫' : ' $';
+        const symbol = currency === 'VND' ? ' vnđ' : ' $';
         return formatter.format(amount) + symbol;
+    };
+
+    const showToast = (message: string, type: 'success' | 'error' = 'success') => {
+        if (toastTimeoutRef.current) clearTimeout(toastTimeoutRef.current);
+        setToast({ message, type });
+        toastTimeoutRef.current = setTimeout(() => {
+            setToast(null);
+        }, 3000);
+    };
+
+    const requestNotificationPermission = async () => {
+        if (!('Notification' in window)) return false;
+        if (Notification.permission === 'granted') return true;
+        const permission = await Notification.requestPermission();
+        return permission === 'granted';
+    };
+
+    const sendNotification = (title: string, body: string) => {
+        if (typeof window === 'undefined') return;
+        if (!('serviceWorker' in navigator) || Notification.permission !== 'granted') return;
+
+        navigator.serviceWorker.ready.then((registration) => {
+            if (registration.active) {
+                registration.active.postMessage({
+                    type: 'SHOW_NOTIFICATION',
+                    payload: { title, body }
+                });
+            }
+        });
     };
 
     return (
         <AppContext.Provider value={{
             lang, setLang, currency, setCurrency, user, setUser,
             categories, refreshCategories, loading, formatMoney,
-            refreshTrigger, triggerRefresh, t
+            refreshTrigger, triggerRefresh, t, showToast,
+            requestNotificationPermission, sendNotification
         }}>
             {children}
+            {toast && (
+                <div className="toast-container">
+                    <div className={`toast toast-${toast.type}`}>
+                        {toast.type === 'success' ? <CheckCircle2 size={18} /> : <AlertCircle size={18} />}
+                        <span style={{ fontSize: '0.9rem', fontWeight: 500 }}>{toast.message}</span>
+                    </div>
+                </div>
+            )}
         </AppContext.Provider>
     );
 }
