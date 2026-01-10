@@ -140,14 +140,7 @@ export default function MomentsPage() {
             {/* Quick Capture Button */}
             <button
                 onClick={() => handleCaptureClick()}
-                style={{
-                    position: 'fixed', bottom: '100px', right: '20px',
-                    width: '60px', height: '60px', borderRadius: '50%',
-                    background: 'var(--accent-emerald)', color: 'black',
-                    display: 'flex', alignItems: 'center', justifyContent: 'center',
-                    boxShadow: '0 8px 25px var(--accent-emerald-glow)',
-                    border: 'none', zIndex: 100, cursor: 'pointer'
-                }}
+                className="quick-capture-btn"
             >
                 <Camera size={28} />
             </button>
